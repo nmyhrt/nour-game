@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1b1033">
+<title>رحلة النور</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a polished mobile game for a primary student, bright, bouncy, rewarding
+   IDEA: a lantern called نوري guides the child through two lands: واحة التوحيد and حدائق الفقه
+   PICTURE: winding level maps over painted scenes; swipeable question cards
+   COLOUR and TYPE: dusk violet shell, gold lantern, turquoise for صح, coral for خطأ; Baloo Bhaijaan 2
+   LAYOUT: one phone column (max 480px), HUD on top, content, thumb buttons at the bottom */
+:root{--night:#1b1033;--night2:#2d1b5e;--gold:#ffc53d;--gold2:#e89a00;--ok:#14b8a6;--ok2:#0d8a7c;--bad:#ff5d5d;--bad2:#c93a3a;--ink:#2a1f3d;--paper:#fffaf0;--mute:#8a7fa3;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night)}
+body{font:17px/1.55 "Baloo Bhaijaan 2",Tahoma,system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.app{position:relative;max-width:480px;height:100%;margin:0 auto;overflow:hidden;background:radial-gradient(130% 80% at 50% 0%,var(--night2),var(--night))}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;padding:calc(var(--sat) + 10px) 14px calc(var(--sab) + 14px)}
+.scr.on{display:flex;animation:scrIn .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes scrIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.btn3d{position:relative;border-radius:20px;font-weight:800;font-size:22px;min-height:60px;padding:8px 22px;color:#fff;transition:transform .08s,box-shadow .08s}
+.btn3d:active{transform:translateY(5px)}
+.gold{background:linear-gradient(#ffd769,var(--gold));color:#5a3800;box-shadow:0 6px 0 var(--gold2),0 10px 18px rgba(0,0,0,.3)}.gold:active{box-shadow:0 1px 0 var(--gold2)}
+.teal{background:linear-gradient(#2fd6c3,var(--ok));box-shadow:0 6px 0 var(--ok2),0 10px 18px rgba(0,0,0,.3)}.teal:active{box-shadow:0 1px 0 var(--ok2)}
+.coral{background:linear-gradient(#ff8080,var(--bad));box-shadow:0 6px 0 var(--bad2),0 10px 18px rgba(0,0,0,.3)}.coral:active{box-shadow:0 1px 0 var(--bad2)}
+.glass{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.2);box-shadow:0 5px 0 rgba(0,0,0,.25)}.glass:active{box-shadow:0 0 0 rgba(0,0,0,.25)}
+.shake{animation:shk .45s}
+.coin{display:inline-block;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c4,var(--gold) 55%,#c98500);box-shadow:inset 0 0 0 2px #e8a100;vertical-align:-4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- SPLASH -->
+<style>
+#splash{align-items:center;justify-content:center;text-align:center;gap:10px;background:radial-gradient(90% 60% at 50% 35%,#4b2a8f,var(--night))}
+.stars-bg{position:absolute;inset:0;pointer-events:none}
+.logo{font-size:clamp(46px,13vw,64px);font-weight:800;line-height:1;color:var(--gold);text-shadow:0 5px 0 #a35f00,0 12px 30px rgba(255,197,61,.45);margin:6px 0 0}
+.sub{color:#d9cdf5;font-size:18px;margin:0 0 18px}
+.float{animation:flt 3s ease-in-out infinite}
+@keyframes flt{50%{transform:translateY(-12px)}}
+.glow{filter:drop-shadow(0 0 26px rgba(255,197,61,.7))}
+.pulse{animation:pls 1.4s ease-in-out infinite}
+@keyframes pls{50%{transform:scale(1.06)}}
+.ver{position:absolute;bottom:calc(var(--sab) + 12px);inset-inline:0;color:#8a7fa3;font-size:13px}
+</style>
+<section class="scr on" id="splash">
+<svg class="stars-bg" id="sky" aria-hidden="true"></svg>
+<div class="float glow" id="splashNouri"></div>
+<h1 class="logo">رحلة النور</h1>
+<p class="sub">صح أم خطأ؟ التوحيد والفقه</p>
+<button class="btn3d gold pulse" id="playBtn" style="width:min(80%,280px);font-size:28px">العب</button>
+<span class="ver">الصف الثالث · الفصل الدراسي الأول</span>
+</section>
+
+<!-- HOME -->
+<style>
+.hud{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.pill{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.28);border:1.5px solid rgba(255,255,255,.15);border-radius:99px;padding:4px 12px 4px 10px;font-weight:800;font-size:17px;white-space:nowrap}
+.icob{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
+.icob svg{width:24px;height:24px}
+.grow{flex:1}
+.rank{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border-radius:22px;padding:10px 14px;margin-bottom:14px}
+.rank b{display:block;font-size:20px;line-height:1.2;color:var(--gold)}
+.rank small{color:#cbbfe8;font-size:14px}
+.rbar{height:8px;border-radius:9px;background:rgba(0,0,0,.3);margin-top:5px;overflow:hidden}.rbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#ffe08a);border-radius:9px}
+.worlds{display:grid;gap:14px;overflow-y:auto;padding-bottom:6px;flex:1}
+.world{position:relative;border-radius:28px;overflow:hidden;min-height:150px;text-align:start;box-shadow:0 7px 0 rgba(0,0,0,.3);transition:transform .1s}
+.world:active{transform:translateY(4px) scale(.99)}
+.world svg.art{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)}
+.world .in{position:relative;padding:16px 18px;display:flex;flex-direction:column;height:100%;min-height:150px}
+.world h2{margin:0;font-size:32px;line-height:1.1;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.world p{margin:2px 0 auto;font-size:15px;opacity:.95;max-width:62%}
+.wprog{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:800}
+.wprog .rbar{flex:1;max-width:150px;margin:0}
+.lock{opacity:.6}
+</style>
+<section class="scr" id="home">
+<div class="hud">
+<button class="icob glass" id="setBtn" aria-label="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+<span class="grow"></span>
+<span class="pill"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#ffc53d"/></svg><span id="hStars">٠</span></span>
+<span class="pill"><i class="coin"></i><span id="hCoins">٠</span></span>
+</div>
+<div class="rank"><div id="rankNouri"></div><div class="grow"><b id="rankName"></b><small id="rankNext"></small><div class="rbar"><i id="rankBar"></i></div></div></div>
+<div class="worlds" id="worlds"></div>
+</section>
+
+<!-- MAP -->
+<style>
+#map{padding:0}
+#map .hud{position:absolute;top:0;inset-inline:0;z-index:5;padding:calc(var(--sat) + 10px) 14px 10px;background:linear-gradient(rgba(0,0,0,.45),transparent)}
+.mtitle{font-weight:800;font-size:21px;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.mscroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.mworld{position:relative;width:100%}
+.mworld>svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;display:grid;place-items:center;font-size:32px;font-weight:800;z-index:2;transition:transform .12s}
+.node:active{transform:scale(.92)}
+.node.done{background:radial-gradient(circle at 35% 30%,#fff3b8,var(--gold) 55%,#d08a00);color:#6b4100;box-shadow:0 7px 0 #a86c00,0 12px 20px rgba(0,0,0,.35)}
+.node.cur{background:radial-gradient(circle at 35% 30%,#7ff0e1,var(--ok) 60%,#0a7568);box-shadow:0 7px 0 var(--ok2),0 0 0 8px rgba(20,184,166,.3),0 12px 22px rgba(0,0,0,.35);animation:pls 1.3s ease-in-out infinite}
+.node.locked{background:radial-gradient(circle at 35% 30%,#b8b0c9,#7d7393 70%);box-shadow:0 7px 0 #574e6b;color:#4c4460}
+.node.boss{width:100px;height:100px;margin:-50px 0 0 -50px}
+.nstars{position:absolute;bottom:-22px;display:flex;gap:1px}
+.nstars svg{width:22px;height:22px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+.nlabel{color:#fff;position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;background:rgba(0,0,0,.45);border-radius:12px;padding:2px 10px;font-size:14px;font-weight:700;z-index:2;pointer-events:none}
+.mnouri{position:absolute;z-index:3;pointer-events:none;transition:left .5s,top .5s}
+.mnouri>div{animation:flt 2.4s ease-in-out infinite}
+</style>
+<section class="scr" id="map">
+<div class="mscroll" id="mscroll"><div class="mworld" id="mworld"></div></div>
+<div class="hud">
+<button class="icob glass" id="mapBack" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+<span class="mtitle grow" id="mapTitle"></span>
+<span class="pill"><i class="coin"></i><span id="mCoins">٠</span></span>
+</div>
+</section>
+
+<!-- PLAY -->
+<style>
+#play{background:radial-gradient(120% 70% at 50% 0%,#3a2378,var(--night))}
+.phud{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.prog{flex:1;height:16px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden;position:relative}
+.prog i{position:absolute;inset:0 auto 0 0;inset-inline-start:0;width:0;background:linear-gradient(#5ff2df,var(--ok));border-radius:99px;transition:width .4s cubic-bezier(.2,.9,.3,1.2)}
+.prog i::after{content:"";position:absolute;inset:3px 8px auto;height:4px;border-radius:9px;background:rgba(255,255,255,.45)}
+.combo{display:flex;align-items:center;gap:4px;font-weight:800;color:#ffb347;font-size:18px;min-width:52px;justify-content:center;transform:scale(0);transition:transform .25s cubic-bezier(.2,.9,.3,1.6)}
+.combo.on{transform:scale(1)}
+.combo svg{width:20px;height:20px}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative;min-height:0}
+.qnum{text-align:center;color:#cbbfe8;font-weight:700;font-size:15px;margin-bottom:6px}
+.qcard{position:relative;background:var(--paper);color:var(--ink);border-radius:30px;padding:26px 22px 22px;min-height:260px;display:flex;flex-direction:column;box-shadow:0 10px 0 #d8cbb0,0 22px 40px rgba(0,0,0,.4);touch-action:pan-y;will-change:transform}
+.qcard.in{animation:cardIn .45s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes cardIn{from{transform:translateY(40px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.qcard.shake{animation:shk .45s}
+@keyframes shk{20%{transform:translateX(12px) rotate(2deg)}40%{transform:translateX(-12px) rotate(-2deg)}60%{transform:translateX(7px)}80%{transform:translateX(-4px)}}
+.qtag{align-self:flex-start;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:800;color:#fff}
+.qtext{flex:1;display:flex;align-items:center;font-size:clamp(22px,6vw,28px);font-weight:800;line-height:1.45;margin:10px 0;text-wrap:balance}
+.tbar{height:8px;border-radius:9px;background:#efe5d0;overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold),#ffe08a);border-radius:9px;transform-origin:right}
+.thint{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px;font-weight:700}
+.stamp{position:absolute;top:22px;padding:2px 14px;border:4px solid;border-radius:14px;font-size:28px;font-weight:800;opacity:0;pointer-events:none}
+.stamp.y{right:18px;color:var(--ok);border-color:var(--ok);transform:rotate(12deg)}
+.stamp.n{left:18px;color:var(--bad);border-color:var(--bad);transform:rotate(-12deg)}
+.swipehelp{text-align:center;color:#a99cc9;font-size:13px;margin:12px 0 0}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:14px;direction:ltr;margin-top:14px}
+.ans .btn3d{min-height:78px;font-size:30px;display:flex;align-items:center;justify-content:center;gap:8px}
+.ans svg{width:30px;height:30px}
+.flyword{position:absolute;inset-inline:0;top:40%;text-align:center;font-size:44px;font-weight:800;pointer-events:none;z-index:9;animation:fly 1s ease-out forwards;text-shadow:0 4px 0 rgba(0,0,0,.3)}
+@keyframes fly{0%{transform:scale(.4);opacity:0}25%{transform:scale(1.15);opacity:1}100%{transform:translateY(-70px) scale(1);opacity:0}}
+</style>
+<section class="scr" id="play">
+<div class="phud">
+<button class="icob glass" id="quitBtn" aria-label="خروج"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div class="prog"><i id="progI"></i></div>
+<span class="combo" id="combo"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ff8a2a"/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-1 1-2 1-3 1 1 2 0 2-2z" fill="#ffd34d"/></svg><span id="comboN"></span></span>
+<span class="pill"><i class="coin"></i><span id="pCoins">٠</span></span>
+</div>
+<div class="stage">
+<div class="qnum" id="qnum"></div>
+<div class="qcard" id="card">
+<span class="stamp y">صح</span><span class="stamp n">خطأ</span>
+<span class="qtag" id="qtag"></span>
+<div class="qtext" id="qtext"></div>
+<div class="tbar"><i id="tbarI"></i></div>
+<div class="thint"><span>مكافأة السرعة</span><span id="tbonus"></span></div>
+</div>
+<p class="swipehelp">اسحب البطاقة يمينًا للصح ويسارًا للخطأ، أو اضغط الأزرار</p>
+</div>
+<div class="ans">
+<button class="btn3d coral" id="bF"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>خطأ</button>
+<button class="btn3d teal" id="bT"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>صح</button>
+</div>
+</section>
+
+<!-- RESULT -->
+<style>
+#result{align-items:center;text-align:center;overflow-y:auto;background:radial-gradient(90% 60% at 50% 25%,#5a32a8,var(--night))}
+.rays{position:absolute;top:-10%;left:50%;width:640px;height:640px;margin-left:-320px;background:repeating-conic-gradient(rgba(255,214,102,.12) 0 10deg,transparent 10deg 20deg);border-radius:50%;animation:spin 30s linear infinite;pointer-events:none;-webkit-mask:radial-gradient(circle,#000 25%,transparent 65%);mask:radial-gradient(circle,#000 25%,transparent 65%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rtitle{position:relative;font-size:clamp(32px,9vw,44px);line-height:1.1;margin:8px 0 0;color:var(--gold);text-shadow:0 4px 0 #a35f00}
+.bigstars{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:14px 0 6px}
+.bigstars svg{width:82px;height:82px;transform:scale(0);filter:drop-shadow(0 5px 0 rgba(0,0,0,.3))}
+.bigstars svg:nth-child(2){width:104px;height:104px;margin-bottom:12px}
+.bigstars svg.pop{animation:starPop .5s cubic-bezier(.2,.9,.3,1.6) forwards}
+@keyframes starPop{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
+.rstats{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin:10px 0 14px}
+.rstats div{background:rgba(0,0,0,.25);border-radius:18px;padding:8px 4px}
+.rstats b{display:block;font-size:26px;line-height:1.2}
+.rstats small{color:#cbbfe8;font-size:13px}
+.rbtns{position:relative;display:grid;gap:12px;width:100%}
+.rrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.review{position:relative;width:100%;text-align:start;background:rgba(255,255,255,.08);border-radius:20px;padding:12px 14px;margin-top:14px}
+.review h3{margin:0 0 6px;font-size:19px}
+.review li{margin:0 0 10px;font-size:16px;line-height:1.45}
+.review li small{display:block;color:#cbbfe8}
+.review li b{color:var(--gold)}
+</style>
+<section class="scr" id="result">
+<div class="rays"></div>
+<div id="resNouri" style="position:relative"></div>
+<h2 class="rtitle" id="rtitle"></h2>
+<div class="bigstars" id="bigstars"></div>
+<div class="rstats" id="rstats"></div>
+<div class="rbtns">
+<button class="btn3d gold" id="rNext">المرحلة التالية</button>
+<div class="rrow"><button class="btn3d glass" id="rAgain" style="font-size:19px">أعد المرحلة</button><button class="btn3d glass" id="rMap" style="font-size:19px">الخريطة</button></div>
+</div>
+<div class="review" id="review"></div>
+</section>
+
+<!-- SHEETS -->
+<style>
+.sheet{position:absolute;inset-inline:0;bottom:0;z-index:20;border-radius:30px 30px 0 0;padding:18px 18px calc(var(--sab) + 18px);transform:translateY(110%);transition:transform .35s cubic-bezier(.2,.9,.3,1.1);color:var(--ink)}
+.sheet.on{transform:none}
+.sheet.ok{background:#d9fbf5;box-shadow:0 -6px 0 var(--ok)}
+.sheet.no{background:#ffe5e5;box-shadow:0 -6px 0 var(--bad)}
+.sheet.plain{background:var(--paper);box-shadow:0 -10px 40px rgba(0,0,0,.4)}
+.shead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.shead h3{margin:0;font-size:26px;line-height:1.15}
+.sheet.ok h3{color:var(--ok2)}.sheet.no h3{color:var(--bad2)}
+.sbody{font-size:18px;margin:0 0 14px;font-weight:600}
+.sbody b{font-weight:800}
+.sheet .btn3d{width:100%}
+.veil{position:absolute;inset:0;background:rgba(10,4,25,.55);z-index:15;display:none}
+.veil.on{display:block;animation:scrIn .2s}
+.trow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1.5px solid #eadfc7;font-size:19px;font-weight:700}
+.sw{width:62px;height:36px;border-radius:99px;background:#cfc4b0;position:relative;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:right .2s}
+.sw.on{background:var(--ok)}.sw.on::after{right:30px}
+</style>
+<div class="veil" id="veil"></div>
+<div class="sheet" id="fb">
+<div class="shead"><div id="fbIcon"></div><h3 id="fbTitle"></h3></div>
+<p class="sbody" id="fbBody"></p>
+<button class="btn3d" id="fbGo">متابعة</button>
+</div>
+<div class="sheet plain" id="sheet2"></div>
+
+<canvas id="fx" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:30"></canvas>
+</div>
+
+<script>
+{
+/* ===== Question banks: [statement, true?, explanation] ===== */
+const T=[
+["الصلاة هي الركن الثاني من أركان الإسلام.",1,"نعم، الصلاة الركن الثاني بعد الشهادتين."],
+["الزكاة هي الركن الثاني من أركان الإسلام.",0,"الزكاة هي الركن الثالث، والصلاة هي الركن الثاني."],
+["الزكاة هي الركن الثالث من أركان الإسلام.",1,"نعم، الزكاة الركن الثالث."],
+["الزكاة هي الركن الرابع من أركان الإسلام.",0,"الزكاة الركن الثالث، والركن الرابع هو صوم رمضان."],
+["صوم رمضان هو الركن الرابع من أركان الإسلام.",1,"نعم، الصوم الركن الرابع."],
+["حج بيت الله الحرام هو الركن الخامس من أركان الإسلام.",1,"نعم، الحج الركن الخامس."],
+["الحج هو الركن الثالث من أركان الإسلام.",0,"الحج هو الركن الخامس."],
+["أركان الإسلام خمسة.",1,"نعم: الشهادتان، الصلاة، الزكاة، الصوم، الحج."],
+["أركان الإسلام أربعة فقط.",0,"أركان الإسلام خمسة."],
+["أول أركان الإسلام شهادة أن لا إله إلا الله وأن محمداً رسول الله.",1,"نعم، الشهادتان أول الأركان."],
+["الصلاة هي الركن الأول من أركان الإسلام.",0,"الركن الأول الشهادتان، والصلاة الركن الثاني."],
+["إقام الصلاة هو أداء الصلوات الخمس المفروضة في أوقاتها بالصفة التي بيّنها النبي ﷺ.",1,"نعم، هذا معنى إقام الصلاة."],
+["يجوز أن نصلي الصلاة المفروضة بأي صفة نريدها.",0,"نصلي بالصفة التي بيّنها النبي ﷺ."],
+["الصلوات المفروضة في اليوم والليلة خمس صلوات.",1,"نعم: الفجر والظهر والعصر والمغرب والعشاء."],
+["الصلوات المفروضة في اليوم ثلاث صلوات.",0,"الصلوات المفروضة خمس صلوات."],
+["صلاة الفجر ركعتان.",1,"نعم، الفجر ركعتان."],
+["صلاة الفجر أربع ركعات.",0,"صلاة الفجر ركعتان."],
+["صلاة الظهر أربع ركعات.",1,"نعم، الظهر أربع ركعات."],
+["صلاة العصر ركعتان.",0,"صلاة العصر أربع ركعات."],
+["صلاة العصر أربع ركعات.",1,"نعم، العصر أربع ركعات."],
+["صلاة المغرب ثلاث ركعات.",1,"نعم، المغرب ثلاث ركعات."],
+["صلاة المغرب أربع ركعات.",0,"صلاة المغرب ثلاث ركعات."],
+["صلاة العشاء أربع ركعات.",1,"نعم، العشاء أربع ركعات."],
+["من أدلة وجوب الصلاة قوله تعالى: ﴿وَأَقِيمُوا الصَّلَاةَ﴾.",1,"نعم، هذه الآية دليل على وجوب الصلاة."],
+["قال النبي ﷺ: «الصلاة نور».",1,"نعم، الصلاة نور لصاحبها."],
+["شبّه النبي ﷺ الصلوات الخمس بنهر جارٍ على باب أحدنا يغتسل منه كل يوم خمس مرات.",1,"نعم، فالصلوات تطهّر المسلم كما يطهّره النهر."],
+["شبّه النبي ﷺ الصلوات الخمس بجبل عظيم.",0,"شبّهها بنهر جارٍ على باب أحدنا يغتسل منه خمس مرات."],
+["الصلاة عبادة يجب فيها الإخلاص لله تعالى وحده.",1,"نعم، نصلي لله وحده لا شريك له."],
+["نصلي لكي يمدحنا الناس.",0,"نصلي لله وحده، وهذا هو الإخلاص."],
+["العبادة يجب فيها المتابعة لسنة النبي ﷺ.",1,"نعم، الإخلاص لله والمتابعة للنبي ﷺ."],
+["الزكاة هي إخراج جزء محدد من المال وإعطاؤه المستحقين كالفقراء والمساكين.",1,"نعم، هذا معنى إيتاء الزكاة."],
+["الزكاة تُعطى للأغنياء.",0,"الزكاة تُعطى للمستحقين كالفقراء والمساكين."],
+["من مستحقي الزكاة الفقراء والمساكين.",1,"نعم، هم من مستحقي الزكاة."],
+["قوله تعالى: ﴿وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ﴾ دليل على وجوب الزكاة.",1,"نعم، الآية تأمر بإيتاء الزكاة."],
+["الزكاة تطهّر المسلم، قال تعالى: ﴿خُذْ مِنْ أَمْوَالِهِمْ صَدَقَةً تُطَهِّرُهُمْ وَتُزَكِّيهِم بِهَا﴾.",1,"نعم، هذا من فضل الزكاة."],
+["منع الزكاة من أسباب العقوبات ونزع البركات وانقطاع الأمطار.",1,"نعم، لذلك نحرص على إخراجها."],
+["منع الزكاة سبب في زيادة البركة.",0,"منع الزكاة سبب في نزع البركات والعقوبات."],
+["الزكاة عبادة يجب فيها الإخلاص لله تعالى.",1,"نعم، الزكاة عبادة لله وحده."],
+["ادخار المال يعني جمعه وحفظه للمستقبل.",1,"نعم، هذا معنى ادخار المال."],
+["ادخار المال من التخطيط المالي الذي تدعو إليه رؤية المملكة ٢٠٣٠.",1,"نعم، من أهداف الرؤية تعزيز التخطيط المالي."],
+["الصوم هو ترك الطعام والشراب وغيرهما من المفطرات من طلوع الفجر إلى غروب الشمس.",1,"نعم، هذا معنى الصوم."],
+["يبدأ الصيام من طلوع الشمس وينتهي عند الظهر.",0,"الصيام من طلوع الفجر إلى غروب الشمس."],
+["ينتهي الصيام كل يوم عند غروب الشمس.",1,"نعم، يفطر الصائم عند غروب الشمس."],
+["يصوم المسلمون في جميع أنحاء العالم شهر رمضان.",1,"نعم، صوم رمضان ركن من أركان الإسلام."],
+["الشهر الذي فرض الله صيامه هو شهر شعبان.",0,"الشهر المفروض صيامه هو رمضان."],
+["من أدلة وجوب الصيام: ﴿يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ﴾.",1,"نعم، هذه الآية دليل وجوب الصيام."],
+["معنى «كُتِبَ» في آية الصيام: فُرِضَ.",1,"نعم، كُتب يعني فُرض."],
+["معنى «كُتِبَ» في آية الصيام: قُرِئَ.",0,"معنى كُتب: فُرض."],
+["قال النبي ﷺ: «من صام رمضان إيماناً واحتساباً غُفر له ما تقدم من ذنبه».",1,"نعم، هذا من فضل صوم رمضان."],
+["في شهر رمضان تُفتح أبواب الجنة وتُغلق أبواب النار.",1,"نعم، وهذا من فضل الشهر العظيم."],
+["في شهر رمضان تُغلق أبواب الجنة.",0,"في رمضان تُفتح أبواب الجنة وتُغلق أبواب النار."],
+["الصيام سبب للتقوى.",1,"نعم، الصيام سبب للتقوى."],
+["الصيام يربّي المسلم على الصبر.",1,"نعم، الصيام يعلّمنا الصبر."],
+["الصوم عبادة لا يجب فيها الإخلاص لله.",0,"الصوم عبادة يجب فيها الإخلاص لله والمتابعة للنبي ﷺ."],
+["الحج هو التوجه إلى مكة المكرمة في أشهر الحج لأداء المناسك تقرباً إلى الله.",1,"نعم، هذا معنى الحج."],
+["يكون الحج بالتوجه إلى المدينة المنورة.",0,"الحج يكون إلى مكة المكرمة."],
+["يجوز الحج في أي شهر من شهور السنة.",0,"الحج يكون في أشهر الحج."],
+["من أدلة وجوب الحج: ﴿وَلِلَّهِ عَلَى النَّاسِ حِجُّ الْبَيْتِ مَنِ اسْتَطَاعَ إِلَيْهِ سَبِيلًا﴾.",1,"نعم، هذه الآية دليل وجوب الحج."],
+["يجب الحج على المسلم المستطيع.",1,"نعم: ﴿مَنِ اسْتَطَاعَ إِلَيْهِ سَبِيلًا﴾."],
+["قال النبي ﷺ: «الحج المبرور ليس له جزاء إلا الجنة».",1,"نعم، هذا من فضل الحج."],
+["جزاء الحج المبرور مال كثير في الدنيا.",0,"الحج المبرور ليس له جزاء إلا الجنة."],
+["في الحج يجتمع المسلمون من كل مكان ويتعارفون ويتعاونون.",1,"نعم، وهذا من فوائد الحج."],
+["في الحج يتفرق المسلمون ولا يلتقون.",0,"في الحج يجتمع المسلمون ويتعارفون ويتعاونون."],
+["الحج عبادة يجب فيها الإخلاص لله والمتابعة للنبي ﷺ.",1,"نعم، مثل كل العبادات."],
+["برنامج خدمة ضيوف الرحمن من برامج تحقيق رؤية السعودية ٢٠٣٠.",1,"نعم، هو أحد برامج تحقيق الرؤية."],
+["ضيوف الرحمن هم الحجاج والمعتمرون والزوار.",1,"نعم، ضيوف الرحمن هم الحجاج والمعتمرون والزوار."],
+["من جهود المملكة في خدمة ضيوف الرحمن توسعة المسجد الحرام.",1,"نعم، وكذلك تسهيل التنقل بين المشاعر."],
+["من جهود المملكة تسهيل وسائل النقل بين المشاعر المقدسة.",1,"نعم، هذا من جهود المملكة."],
+["أطلق خادم الحرمين الشريفين الملك سلمان بن عبدالعزيز برنامج خدمة ضيوف الرحمن.",1,"نعم، أطلقه الملك سلمان حفظه الله."],
+["يصلي المسلم الصلوات الخمس مرة واحدة في الأسبوع.",0,"يصلي المسلم خمس صلوات في كل يوم وليلة."],
+["إقام الصلاة هو الركن الخامس من أركان الإسلام.",0,"الصلاة هي الركن الثاني، والحج هو الركن الخامس."],
+["صوم رمضان هو الركن الثاني من أركان الإسلام.",0,"الصوم هو الركن الرابع، والصلاة هي الركن الثاني."],
+["قوله تعالى: ﴿كُتِبَ عَلَيْكُمُ الصِّيَامُ﴾ دليل على وجوب الحج.",0,"هذه الآية دليل الصيام، ودليل الحج: ﴿وَلِلَّهِ عَلَى النَّاسِ حِجُّ الْبَيْتِ﴾."],
+["قوله تعالى: ﴿وَأَقِيمُوا الصَّلَاةَ﴾ دليل على وجوب الصيام.",0,"هذه الآية دليل الصلاة، ودليل الصيام: ﴿كُتِبَ عَلَيْكُمُ الصِّيَامُ﴾."],
+["الزكاة هي إخراج المال كله وإعطاؤه للفقراء.",0,"الزكاة إخراج جزء محدد من المال، وليس المال كله."],
+["يجوز للصائم أن يأكل ويشرب بعد طلوع الفجر.",0,"الصائم يترك الطعام والشراب من طلوع الفجر إلى غروب الشمس."],
+["صلاة الظهر ثلاث ركعات.",0,"صلاة الظهر أربع ركعات."],
+["صلاة العشاء ركعتان.",0,"صلاة العشاء أربع ركعات."],
+["الصيام يعلّم المسلم الغضب وقلة الصبر.",0,"الصيام يربي المسلم على الصبر، وهو سبب للتقوى."],
+["يكون الحج في شهر رمضان.",0,"الحج يكون في أشهر الحج، والصيام في رمضان."],
+["برنامج خدمة ضيوف الرحمن خاص بالسياح فقط.",0,"البرنامج لخدمة الحجاج والمعتمرين والزوار."],
+["ادخار المال يعني أن ننفقه كله اليوم.",0,"ادخار المال جمعه وحفظه للمستقبل."],
+["نُخرج الزكاة لكي يمدحنا الناس.",0,"نُخرج الزكاة لله وحده، وهذا هو الإخلاص."],
+["في العبادة يكفي الإخلاص، ولا نحتاج أن نتبع النبي ﷺ.",0,"العبادة يجب فيها الإخلاص لله والمتابعة للنبي ﷺ معًا."],
+["يجب الحج على كل مسلم حتى لو لم يستطع.",0,"الحج واجب على المستطيع: ﴿مَنِ اسْتَطَاعَ إِلَيْهِ سَبِيلًا﴾."]
+];
+const F=[
+["الصلاة أفضل الأعمال وأعظم أركان الإسلام بعد الشهادتين.",1,"نعم، هذه مكانة الصلاة."],
+["أول ما يُحاسب عليه العبد يوم القيامة الصلاة.",1,"نعم، الصلاة أول ما يُحاسب عليه العبد."],
+["أول ما يُحاسب عليه العبد يوم القيامة الصيام.",0,"أول ما يُحاسب عليه العبد الصلاة."],
+["إذا صلحت صلاة العبد فقد أفلح ونجح.",1,"نعم، كما في الحديث الشريف."],
+["إذا فسدت صلاة العبد فقد خاب وخسر.",1,"نعم، لذلك نحافظ على صلاتنا."],
+["أحب الأعمال إلى الله الصلاة على وقتها.",1,"نعم، كما في حديث ابن مسعود رضي الله عنه."],
+["لا بأس بتأخير الصلاة حتى يخرج وقتها.",0,"أحب الأعمال إلى الله الصلاة على وقتها."],
+["أداء الصلوات الخمس واجب على كل مسلم.",1,"نعم، الصلوات الخمس واجبة."],
+["أداء الصلوات الخمس سنة وليس واجباً.",0,"الصلوات الخمس واجبة على كل مسلم."],
+["من حافظ على الصلوات الخمس كان له عند الله عهد أن يدخله الجنة.",1,"نعم، كما أخبر النبي ﷺ."],
+["المحافظة على الصلوات الخمس طريقي إلى الجنة.",1,"نعم، أحافظ على صلاتي لأدخل الجنة."],
+["حديث «بُني الإسلام على خمس» يبيّن أركان الإسلام.",1,"نعم، يذكر أركان الإسلام الخمسة."],
+["شروط الصلاة تسعة.",1,"نعم: الإسلام، التمييز، العقل، الطهارة، إزالة النجاسة، ستر العورة، دخول الوقت، استقبال القبلة، النية."],
+["شروط الصلاة خمسة فقط.",0,"شروط الصلاة تسعة."],
+["الإسلام شرط من شروط الصلاة.",1,"نعم، لا تصح الصلاة إلا من مسلم."],
+["تصح الصلاة من غير المسلم.",0,"الإسلام شرط، فلا تصح الصلاة بدونه."],
+["التمييز شرط من شروط الصلاة.",1,"نعم، التمييز من شروط الصلاة."],
+["سن التمييز سبع سنوات.",1,"نعم، يُؤمر الصغير بالصلاة إذا بلغ سبع سنين."],
+["سن التمييز خمس سنوات.",0,"سن التمييز سبع سنوات."],
+["سن التمييز تسع سنوات.",0,"سن التمييز سبع سنوات."],
+["العقل شرط من شروط الصلاة، فلا تجب الصلاة على المجنون.",1,"نعم، العقل من شروط الصلاة."],
+["تجب الصلاة على المجنون.",0,"لا تجب على المجنون؛ لأن العقل شرط."],
+["قال النبي ﷺ: «رُفع القلم عن ثلاثة» وذكر منهم الصغير حتى يكبر والمجنون حتى يعقل.",1,"نعم، فلا تجب الصلاة عليهما."],
+["الطهارة شرط من شروط الصلاة.",1,"نعم، لا تُقبل الصلاة بلا طهارة."],
+["لا تُقبل صلاة من أحدث حتى يتوضأ.",1,"نعم، كما قال النبي ﷺ."],
+["تصح الصلاة بدون وضوء.",0,"لا تُقبل صلاة من أحدث حتى يتوضأ."],
+["تجب إزالة النجاسة عن البدن والثوب ومكان الصلاة.",1,"نعم، إزالة النجاسة من الثلاثة شرط."],
+["يكفي أن نزيل النجاسة عن البدن فقط.",0,"تجب إزالتها عن البدن والثوب والمكان."],
+["ستر العورة شرط من شروط الصلاة.",1,"نعم، ستر العورة شرط."],
+["عورة الرجل من السُّرة إلى الركبة.",1,"نعم، هذه عورة الرجل."],
+["عورة الرجل هي الرأس فقط.",0,"عورة الرجل من السرة إلى الركبة."],
+["المرأة في الصلاة تغطي جسدها كله ما عدا وجهها وكفيها.",1,"نعم، هذه عورة المرأة في الصلاة."],
+["قوله تعالى: ﴿يَا بَنِي آدَمَ خُذُوا زِينَتَكُمْ عِندَ كُلِّ مَسْجِدٍ﴾ يدل على ستر العورة في الصلاة.",1,"نعم، الآية تدل على أخذ الزينة وستر العورة."],
+["دخول الوقت شرط من شروط الصلاة.",1,"نعم، لا تصح الصلاة قبل دخول وقتها."],
+["قوله تعالى: ﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا﴾ يعني أن لكل صلاة وقتاً محدداً.",1,"نعم، لا يجوز تقديمها ولا تأخيرها عن وقتها."],
+["صلى محمد المغرب قبل غروب الشمس فصلاته صحيحة.",0,"لا تصح؛ وقت المغرب يبدأ بعد غروب الشمس."],
+["وقت صلاة الفجر من طلوع الفجر الثاني إلى طلوع الشمس.",1,"نعم، هذا وقت الفجر."],
+["وقت صلاة الفجر من طلوع الشمس إلى الظهر.",0,"وقت الفجر من طلوع الفجر الثاني إلى طلوع الشمس."],
+["وقت صلاة الظهر من زوال الشمس إلى أن يصير ظل كل شيء مثله.",1,"نعم، هذا وقت الظهر."],
+["زوال الشمس هو ميلها عن وسط السماء إلى جهة الغرب.",1,"نعم، وبه يدخل وقت الظهر."],
+["وقت صلاة العصر من خروج وقت الظهر إلى اصفرار الشمس.",1,"نعم، هذا وقت العصر."],
+["وقت صلاة العصر يبدأ بعد غروب الشمس.",0,"العصر من خروج وقت الظهر إلى اصفرار الشمس."],
+["وقت صلاة المغرب من غروب الشمس إلى مغيب الشفق الأحمر.",1,"نعم، هذا وقت المغرب."],
+["وقت صلاة العشاء من مغيب الشفق الأحمر إلى نصف الليل.",1,"نعم، هذا وقت العشاء."],
+["الشفق الأحمر هو الضوء الأحمر الذي يظهر في جهة الغرب بعد غروب الشمس.",1,"نعم، وبمغيبه يدخل وقت العشاء."],
+["نصف الليل هو الساعة الثانية عشرة ليلاً دائماً.",0,"نصف الليل يُحسب من الغروب إلى طلوع الفجر، وليس الساعة ١٢ دائماً."],
+["استقبال القبلة شرط من شروط الصلاة.",1,"نعم، نتجه إلى القبلة في الصلاة."],
+["قبلة المسلمين هي الكعبة.",1,"نعم، الكعبة قبلة المسلمين."],
+["تقع الكعبة المشرفة في المدينة المنورة.",0,"تقع الكعبة في مكة المكرمة."],
+["صلى سعد وظهره إلى القبلة فصلاته صحيحة.",0,"لا تصح؛ استقبال القبلة شرط."],
+["النية شرط من شروط الصلاة.",1,"نعم، النية شرط."],
+["محل النية اللسان، فيجب أن ننطق بها.",0,"محل النية القلب، ولا يُنطق بها."],
+["محل النية القلب.",1,"نعم، النية في القلب."],
+["حديث «إنما الأعمال بالنيات» دليل على شرط النية.",1,"نعم، هذا دليل النية."],
+["إذا صليتُ دون أن أحقق أحد شروط الصلاة فصلاتي صحيحة.",0,"لا تصح الصلاة إلا بتحقيق شروطها التسعة."],
+["أحب البلاد إلى الله مساجدها.",1,"نعم، كما قال النبي ﷺ."],
+["يدخل المسلم المسجد بقدمه اليمنى.",1,"نعم، نقدّم اليمنى عند الدخول."],
+["يدخل المسلم المسجد بقدمه اليسرى.",0,"نقدّم اليمنى عند الدخول، واليسرى عند الخروج."],
+["يخرج المسلم من المسجد بقدمه اليسرى.",1,"نعم، نقدّم اليسرى عند الخروج."],
+["نقول عند دخول المسجد: «اللهم افتح لي أبواب رحمتك».",1,"نعم، هذا دعاء الدخول."],
+["نقول عند الخروج من المسجد: «اللهم إني أسألك من فضلك».",1,"نعم، هذا دعاء الخروج."],
+["نقول عند الخروج من المسجد: «اللهم افتح لي أبواب رحمتك».",0,"هذا دعاء الدخول، وعند الخروج نقول: اللهم إني أسألك من فضلك."],
+["إذا دخلنا المسجد صلينا ركعتين قبل أن نجلس (تحية المسجد).",1,"نعم، كما أمر النبي ﷺ."],
+["تحية المسجد أربع ركعات.",0,"تحية المسجد ركعتان."],
+["من آداب المسجد رفع الصوت وإزعاج المصلين.",0,"من آداب المسجد الهدوء وعدم إزعاج المصلين."],
+["يُستحب الهدوء في المسجد.",1,"نعم، الهدوء من آداب المسجد."],
+["لا بأس بالبصق على أرض المسجد.",0,"البصق في المسجد سلوك خاطئ، ونحافظ على نظافته."],
+["لا نأكل البصل أو الثوم قبل الذهاب إلى المسجد.",1,"نعم، حتى لا نؤذي المصلين برائحته."],
+["نذهب إلى المسجد بملابس متسخة.",0,"نلبس ملابس نظيفة عند الذهاب للمسجد."],
+["نعيد المصاحف إلى أماكنها المخصصة لها.",1,"نعم، هذا من آداب المسجد."],
+["اللعب بالجوال في المسجد أثناء انتظار الصلاة من الأعمال المستحبة.",0,"المستحب: قراءة القرآن، وذكر الله، والدعاء، وتحية المسجد."],
+["أثناء انتظار الصلاة نقرأ القرآن ونذكر الله وندعوه.",1,"نعم، هذه أعمال مستحبة في المسجد."],
+["إلقاء الأوراق والمناديل في المسجد سلوك صحيح.",0,"هذا سلوك خاطئ، ونحافظ على نظافة المسجد."],
+["صلاة الجماعة أفضل من صلاة الفرد بسبع وعشرين درجة.",1,"نعم، كما في حديث ابن عمر رضي الله عنهما."],
+["صلاة الجماعة أفضل من صلاة الفرد باثنتين وعشرين درجة.",0,"أفضل بسبع وعشرين درجة."],
+["صلاة الجماعة في المسجد واجبة على الرجال.",1,"نعم، يجب على الرجال أداء الصلوات الخمس جماعة في المسجد."],
+["صلاة الجماعة في المسجد واجبة على النساء.",0,"تجب على الرجال، والمرأة تصلي في منزلها."],
+["الرجل الأعمى الذي يسمع النداء أمره النبي ﷺ أن يجيب ويصلي في المسجد.",1,"نعم، قال له: «فأجب»."],
+["الكلمة الدالة على وجوب صلاة الجماعة في حديث الأعمى هي «فأجب».",1,"نعم، «فأجب» تدل على الوجوب."],
+["العقل ليس من شروط الصلاة.",0,"العقل من شروط الصلاة التسعة، فلا تجب على المجنون."],
+["وقت صلاة المغرب من طلوع الشمس إلى الظهر.",0,"وقت المغرب من غروب الشمس إلى مغيب الشفق الأحمر."],
+["يبدأ وقت صلاة العشاء بعد صلاة العصر مباشرة.",0,"وقت العشاء يبدأ من مغيب الشفق الأحمر."],
+["وقت صلاة الظهر يبدأ مع طلوع الشمس.",0,"وقت الظهر يبدأ من زوال الشمس."],
+["ستر العورة ليس شرطًا لصحة الصلاة.",0,"ستر العورة من شروط الصلاة."],
+["نخرج من المسجد بقدمنا اليمنى.",0,"نخرج من المسجد بالقدم اليسرى، وندخله باليمنى."],
+["صلاة الجماعة وصلاة الفرد أجرهما سواء.",0,"صلاة الجماعة أفضل من صلاة الفرد بسبع وعشرين درجة."],
+["أحب البلاد إلى الله الأسواق.",0,"أحب البلاد إلى الله مساجدها."],
+["إذا دخلنا المسجد نجلس مباشرة دون أن نصلي.",0,"نصلي ركعتين تحية المسجد قبل أن نجلس."],
+["الطهارة ليست شرطًا للصلاة.",0,"الطهارة شرط: لا تُقبل صلاة من أحدث حتى يتوضأ."],
+["يجوز أن نتجه في الصلاة إلى أي جهة نريدها.",0,"استقبال القبلة (الكعبة) شرط من شروط الصلاة."],
+["رخّص النبي ﷺ للأعمى الذي يسمع النداء أن يصلي في بيته.",0,"قال له النبي ﷺ: «فأجب»، أي يصلي في المسجد."]
+];
+
+/* ===== Helpers ===== */
+const $=id=>document.getElementById(id);
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const STAR=(on,id='')=>`<svg viewBox="0 0 24 24"${id}><path d="M12 2.3l2.95 6.1 6.7.85-4.95 4.6 1.3 6.65L12 17.2l-6 3.3 1.3-6.65L2.35 9.25l6.7-.85z" fill="${on?'#ffc53d':'rgba(255,255,255,.22)'}" stroke="${on?'#b86e00':'rgba(0,0,0,.25)'}" stroke-width="1.3" stroke-linejoin="round"/>${on?'<path d="M8.5 9.3l2-0.3" stroke="#fff6c4" stroke-width="1.6" stroke-linecap="round"/>':''}</svg>`;
+
+/* ===== Worlds ===== */
+const W={
+ t:{name:'واحة التوحيد',desc:'أركان الإسلام: الصلاة والزكاة والصوم والحج',color:'#f08a24',bank:T,
+    stages:['بوابة الواحة','نخلة الصلاة','بئر الزكاة','هلال رمضان','طريق الحج','قافلة النور','كثبان الأبطال','كنز الواحة']},
+ f:{name:'حدائق الفقه',desc:'مكانة الصلاة وشروطها، آداب المسجد، صلاة الجماعة',color:'#14b8a6',bank:F,
+    stages:['باب المسجد','نافورة الوضوء','سجادة الصلاة','ساعة الأوقات','بوصلة القبلة','مئذنة النداء','صفوف الجماعة','قبة الأبطال']}
+};
+const NST=8;
+const RANKS=[[0,'مستكشف صغير'],[6,'طالب مجتهد'],[15,'متميز'],[27,'نجم الصف'],[40,'عالم صغير']];
+
+/* ===== Saved progress (this browser only) ===== */
+let S={stars:{t:Array(NST).fill(0),f:Array(NST).fill(0),x:[0]},coins:0,best:0,right:0,sound:true,music:true};
+try{const v=JSON.parse(localStorage.getItem('nour1')||'null');if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem('nour1',JSON.stringify(S))}catch(e){}};
+const totalStars=()=>S.stars.t.reduce((a,b)=>a+b,0)+S.stars.f.reduce((a,b)=>a+b,0)+S.stars.x[0];
+
+/* ===== Random decks: shuffled on every page open, no repeats until a bank is used up ===== */
+const decks={};
+function deck(sub,truth){const k=sub+truth;if(!decks[k]||!decks[k].length)decks[k]=shuffle(W[sub].bank.filter(q=>!!q[1]===truth).map(q=>({q:q[0],t:!!q[1],e:q[2],s:sub})));return decks[k]}
+function draw(sub,n){const nt=Math.round(n/2)+R(-1,1),out=[];for(let i=0;i<n;i++){const d=deck(sub,i<nt);out.push(d.pop())}return shuffle(out)}
+
+/* ===== Sound: all synthesised, no files ===== */
+let AC=null,master=null,musicGain=null,musicTimer=null;
+function audio(){if(AC)return AC;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);
+ const d=AC.createDelay();d.delayTime.value=.12;const fbk=AC.createGain();fbk.gain.value=.22;d.connect(fbk).connect(d);d.connect(master);master.echo=d;
+ musicGain=AC.createGain();musicGain.gain.value=.0;musicGain.connect(master)}catch(e){}return AC}
+function note(f,t,d,{type='triangle',vol=.18,slide=0,echo=true,dest}={}){if(!AC||!S.sound&&!dest)return;const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+t;
+ o.type=type;o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f*slide),t0+d);
+ g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.012);g.gain.exponentialRampToValueAtTime(.0008,t0+d);
+ o.connect(g);g.connect(dest||master);if(echo&&!dest)g.connect(master.echo);o.start(t0);o.stop(t0+d+.05)}
+function noise(t,d,vol=.15,from=800,to=4000){if(!AC||!S.sound)return;const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;
+ const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),t0=AC.currentTime+t;s.buffer=b;f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(from,t0);f.frequency.exponentialRampToValueAtTime(to,t0+d);
+ g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);s.connect(f).connect(g).connect(master);s.start(t0)}
+const SFX={
+ tap(){note(1100,0,.06,{type:'sine',vol:.12,echo:false});note(1650,.03,.05,{type:'sine',vol:.06,echo:false})},
+ pop(){note(520,0,.12,{type:'sine',vol:.2,slide:2.2,echo:false})},
+ whoosh(){noise(0,.35,.12,400,3000)},
+ correct(c){const b=[523,587,659,698,784,880,988][Math.min(c,6)];note(b,0,.14,{vol:.2});note(b*1.5,.08,.22,{vol:.2});note(b*2,.16,.3,{type:'sine',vol:.12})},
+ wrong(){note(220,0,.32,{type:'sawtooth',vol:.08,slide:.55,echo:false});note(165,.12,.35,{type:'square',vol:.05,slide:.6,echo:false})},
+ coin(){note(988,0,.08,{type:'square',vol:.07,echo:false});note(1319,.07,.22,{type:'square',vol:.07})},
+ star(i){const f=[784,988,1175][i];note(f,0,.4,{vol:.22});note(f*2,.05,.5,{type:'sine',vol:.08});noise(0,.25,.05,3000,8000)},
+ win(){[523,659,784,1047].forEach((f,i)=>note(f,i*.11,.3,{vol:.2}));[523,659,784].forEach(f=>note(f,.48,.9,{vol:.11}));note(1047,.48,.9,{type:'sine',vol:.12})},
+ lose(){[392,349,311,262].forEach((f,i)=>note(f,i*.16,.3,{vol:.15}))},
+ unlock(){noise(0,.4,.1,300,5000);[659,880,1175].forEach((f,i)=>note(f,.15+i*.07,.25,{type:'sine',vol:.15}))},
+ tick(){note(1800,0,.03,{type:'square',vol:.03,echo:false})}
+};
+// background loop: a gentle Hijaz-flavoured melody over a soft pulse
+const MEL=[62,0,63,66,67,0,66,63,62,0,69,67,66,0,63,0, 67,0,69,70,69,0,67,66,63,0,66,63,62,0,0,0];
+const BAS=[38,38,45,45,43,43,38,38];
+let step=0,nextT=0;
+function mtof(m){return 440*Math.pow(2,(m-69)/12)}
+function musicStart(){if(!AC||musicTimer)return;nextT=AC.currentTime+.1;musicGain.gain.cancelScheduledValues(AC.currentTime);musicGain.gain.linearRampToValueAtTime(S.music?.55:0,AC.currentTime+1);
+ musicTimer=setInterval(()=>{while(nextT<AC.currentTime+.25){const m=MEL[step%32];if(m)note(mtof(m),nextT-AC.currentTime,.32,{type:'triangle',vol:.07,dest:musicGain});
+  if(step%4===0)note(mtof(BAS[(step/4)%8]),nextT-AC.currentTime,.5,{type:'sine',vol:.12,dest:musicGain});
+  if(step%2===1)note(mtof(86),nextT-AC.currentTime,.03,{type:'square',vol:.012,dest:musicGain});step++;nextT+=.2}},60)}
+function musicSet(){if(!AC)return;musicGain.gain.cancelScheduledValues(AC.currentTime);musicGain.gain.linearRampToValueAtTime(S.music?.55:0,AC.currentTime+.4)}
+document.addEventListener('visibilitychange',()=>{if(!AC)return;document.hidden?AC.suspend():AC.resume()});
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ===== نوري the lantern ===== */
+function nouri(mood='happy',size=90){
+ const eyes=mood==='sad'?'<path d="M40 60q4-4 8 0M56 60q4-4 8 0" stroke="#3a2412" stroke-width="3" fill="none" stroke-linecap="round"/>'
+  :mood==='wow'?'<circle cx="44" cy="60" r="5" fill="#3a2412"/><circle cx="60" cy="60" r="5" fill="#3a2412"/><circle cx="45.5" cy="58.5" r="1.8" fill="#fff"/><circle cx="61.5" cy="58.5" r="1.8" fill="#fff"/>'
+  :'<path d="M39 61q5-6 10 0M55 61q5-6 10 0" stroke="#3a2412" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+ const mouth=mood==='sad'?'<path d="M46 73q6-4 12 0" stroke="#3a2412" stroke-width="3" fill="none" stroke-linecap="round"/>':mood==='wow'?'<ellipse cx="52" cy="73" rx="5" ry="6" fill="#7a2d1a"/>':'<path d="M44 69q8 9 16 0z" fill="#7a2d1a"/>';
+ return`<svg width="${size}" height="${size*1.15}" viewBox="0 0 104 120" aria-hidden="true">
+ <defs><radialGradient id="lg${size}" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#fff7cf"/><stop offset=".55" stop-color="#ffd34d"/><stop offset="1" stop-color="#f29a0c"/></radialGradient></defs>
+ <path d="M52 2v10" stroke="#8a5a1c" stroke-width="3"/><circle cx="52" cy="4" r="4" fill="none" stroke="#8a5a1c" stroke-width="3"/>
+ <path d="M30 26q22-18 44 0z" fill="#b8741f"/><rect x="28" y="24" width="48" height="7" rx="3" fill="#8a5a1c"/>
+ <path d="M26 32h52q8 30-2 58H28q-10-28-2-58z" fill="url(#lg${size})" stroke="#b8741f" stroke-width="3"/>
+ <path d="M40 32q-6 29 0 58M64 32q6 29 0 58" stroke="#e8a21e" stroke-width="2.5" fill="none" opacity=".8"/>
+ <ellipse cx="36" cy="68" rx="5" ry="3" fill="#ff9a7a" opacity=".55"/><ellipse cx="68" cy="68" rx="5" ry="3" fill="#ff9a7a" opacity=".55"/>
+ ${eyes}${mouth}
+ <rect x="26" y="88" width="52" height="8" rx="3" fill="#8a5a1c"/><path d="M36 96h32l-6 10H42z" fill="#b8741f"/><circle cx="52" cy="110" r="4" fill="#b8741f"/>
+ </svg>`}
+
+/* ===== Screens ===== */
+let cur='splash';
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));cur=id}
+function rank(){const n=totalStars();let i=0;RANKS.forEach((r,k)=>{if(n>=r[0])i=k});return{i,n,name:RANKS[i][1],next:RANKS[i+1]}}
+
+/* splash sky */
+$('sky').innerHTML=Array.from({length:60},(_,k)=>`<circle cx="${(k*61)%100}%" cy="${(k*37+k*k)%100}%" r="${k%6?1:2}" fill="#fff" opacity="${.3+(k%4)/6}"><animate attributeName="opacity" values=".2;1;.2" dur="${2+k%4}s" repeatCount="indefinite" begin="${k%3}s"/></circle>`).join('');
+$('splashNouri').innerHTML=nouri('happy',150);
+$('playBtn').onclick=()=>{audio();AC&&AC.resume();SFX.win();musicStart();home()};
+
+/* ===== Home ===== */
+function worldArt(k){
+ if(k==='t')return`<svg class="art" viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ws" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a3c"/><stop offset="1" stop-color="#ffcf6b"/></linearGradient></defs><rect width="400" height="170" fill="url(#ws)"/><circle cx="90" cy="70" r="34" fill="#fff1b8" opacity=".9"/><path d="M0 130q80-40 170-10t230-20v70H0z" fill="#f2a65a"/><path d="M0 150q110-30 220-5t180-15v40H0z" fill="#e0843a"/>
+ <g transform="translate(320 128)"><path d="M0 0q4-34 0-62" stroke="#7a4a1c" stroke-width="7" fill="none"/><path d="M0-62q-30-8-44 8q20-6 44-8zM0-62q30-10 44 6q-20-8-44-6zM0-62q-12-24-32-22q18 4 32 22zM0-62q14-24 34-18q-20 0-34 18z" fill="#2f9e5b"/></g><g transform="translate(270 140) scale(.7)"><path d="M0 0q4-34 0-62" stroke="#7a4a1c" stroke-width="7" fill="none"/><path d="M0-62q-30-8-44 8q20-6 44-8zM0-62q30-10 44 6q-20-8-44-6zM0-62q-12-24-32-22q18 4 32 22z" fill="#3cb46b"/></g></svg>`;
+ return`<svg class="art" viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="wf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d6e74"/><stop offset="1" stop-color="#2cc7b4"/></linearGradient></defs><rect width="400" height="170" fill="url(#wf)"/><path d="M80 40a16 16 0 1 0 12 26a20 20 0 1 1-12-26z" fill="#fff3c4"/>
+ <g transform="translate(300 170)"><rect x="-58" y="-60" width="116" height="60" fill="#f7efe0"/><path d="M-46-60a46 44 0 0 1 92 0z" fill="#ffc53d"/><rect x="-80" y="-112" width="14" height="112" fill="#f7efe0"/><path d="M-82-112h18l-9-18z" fill="#ffc53d"/><rect x="66" y="-112" width="14" height="112" fill="#f7efe0"/><path d="M64-112h18l-9-18z" fill="#ffc53d"/><path d="M-14 0v-28a14 14 0 0 1 28 0v28z" fill="#0d6e74"/><path d="M0-104v-12" stroke="#ffc53d" stroke-width="3"/></g><path d="M0 160h400v10H0z" fill="#0a5a5f"/></svg>`}
+function home(){show('home');const r=rank();
+ $('hStars').textContent=ar(r.n);$('hCoins').textContent=ar(S.coins);
+ $('rankNouri').innerHTML=nouri('happy',52);$('rankName').textContent=r.name;
+ $('rankNext').textContent=r.next?`باقي ${ar(r.next[0]-r.n)} نجمة لرتبة «${r.next[1]}»`:'وصلت لأعلى رتبة، ما شاء الله!';
+ $('rankBar').style.width=(r.next?((r.n-RANKS[r.i][0])/(r.next[0]-RANKS[r.i][0]))*100:100)+'%';
+ const card=k=>{const st=S.stars[k].reduce((a,b)=>a+b,0),pct=st/(NST*3)*100;
+  return`<button class="world" data-w="${k}">${worldArt(k)}<div class="in"><h2>${W[k].name}</h2><p>${W[k].desc}</p><div class="wprog">${STAR(1).replace('<svg','<svg width="22" height="22"')} ${ar(st)} / ${ar(NST*3)}<div class="rbar"><i style="width:${pct}%"></i></div></div></div></button>`};
+ const xOpen=S.stars.t.some(Boolean)&&S.stars.f.some(Boolean);
+ $('worlds').innerHTML=card('t')+card('f')+`<button class="world ${xOpen?'':'lock'}" data-w="x"><svg class="art" viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="wx" x1="0" x2="1"><stop offset="0" stop-color="#7b3fe4"/><stop offset="1" stop-color="#c2408e"/></linearGradient></defs><rect width="400" height="170" fill="url(#wx)"/><g fill="#ffc53d" opacity=".9"><path d="M330 40l8 16 18 2-13 12 3 18-16-9-16 9 3-18-13-12 18-2z"/><path d="M280 100l5 10 11 1-8 8 2 11-10-6-10 6 2-11-8-8 11-1z" opacity=".7"/></g></svg>
+ <div class="in"><h2>تحدي الأبطال</h2><p>${xOpen?'٢٠ سؤالًا: ١٠ توحيد و١٠ فقه':'يفتح بعد أن تنجح في أول مرحلة من كل عالم'}</p><div class="wprog">${[0,1,2].map(i=>STAR(i<S.stars.x[0]).replace('<svg','<svg width="22" height="22"')).join('')}</div></div></button>`;
+ $('worlds').querySelectorAll('.world').forEach(b=>b.onclick=()=>{const k=b.dataset.w;if(k==='x'){if(!xOpen){SFX.wrong();buzz(60);b.classList.add('shake');return}SFX.tap();startGame('x',0);return}SFX.tap();openMap(k)})}
+
+/* ===== Map ===== */
+let mapW='t';
+function sceneSVG(k,H){let g='';
+ if(k==='t'){g=`<defs><linearGradient id="ms" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1458"/><stop offset=".35" stop-color="#c2508a"/><stop offset=".6" stop-color="#ff9a3c"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#ms)"/>`;
+  for(let y=200;y<H;y+=170){const s=(y/170)%2?1:-1;g+=`<path d="M-20 ${y+60}q${120*s+200} -70 440 -10v80h-460z" fill="#f2a65a" opacity=".5"/>`}
+  for(let k2=0;k2<9;k2++){const x=k2%2?'82%':'14%',y=180+k2*(H-260)/9;g+=`<g transform="translate(0 ${y})"><svg x="${x}" width="60" height="80" overflow="visible"><g transform="translate(0 70) scale(.8)"><path d="M0 0q4-34 0-62" stroke="#7a4a1c" stroke-width="7" fill="none"/><path d="M0-62q-30-8-44 8q20-6 44-8zM0-62q30-10 44 6q-20-8-44-6zM0-62q-12-24-32-22q18 4 32 22zM0-62q14-24 34-18q-20 0-34 18z" fill="#2f9e5b"/></g></svg></g>`}
+  for(let s2=0;s2<26;s2++)g+=`<circle cx="${(s2*41)%100}%" cy="${(s2*23)%14}%" r="1.4" fill="#fff" opacity=".8"/>`}
+ else{g=`<defs><linearGradient id="mf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1d3a"/><stop offset=".5" stop-color="#0d5e6a"/><stop offset="1" stop-color="#2cc7b4"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#mf)"/>`;
+  for(let s2=0;s2<40;s2++)g+=`<circle cx="${(s2*41)%100}%" cy="${(s2*29)%40}%" r="${s2%5?1.2:2}" fill="#fff" opacity=".75"/>`;
+  for(let k2=0;k2<10;k2++){const x=k2%2?'85%':'12%',y=160+k2*(H-240)/10;g+=`<svg x="${x}" y="${y}" width="40" height="70" overflow="visible"><path d="M0 0v18" stroke="#c7a76a" stroke-width="2"/><rect x="-11" y="18" width="22" height="30" rx="7" fill="#ffd34d" opacity=".95"/><rect x="-11" y="18" width="22" height="30" rx="7" fill="none" stroke="#b8741f" stroke-width="2"/><circle cy="33" r="16" fill="#ffd34d" opacity=".18"/></svg>`}}
+ return`<svg width="100%" height="${H}" aria-hidden="true">${g}</svg>`}
+function openMap(k){mapW=k;show('map');$('mapTitle').textContent=W[k].name;$('mCoins').textContent=ar(S.coins);
+ const box=$('mworld'),gap=128,H=NST*gap+260;box.style.height=H+'px';
+ const pts=Array.from({length:NST},(_,i)=>({x:50+Math.sin(i*1.15)*26,y:H-130-i*gap}));
+ const st=S.stars[k],curI=Math.min(st.findIndex(v=>!v)===-1?NST-1:st.findIndex(v=>!v),NST-1);
+ let path=`M ${pts[0].x} ${pts[0].y}`;for(let i=1;i<NST;i++){const a=pts[i-1],b=pts[i];path+=` C ${a.x} ${a.y-gap/2}, ${b.x} ${b.y+gap/2}, ${b.x} ${b.y}`}
+ const W0=box.clientWidth||400;
+ box.innerHTML=sceneSVG(k,H)+`<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><path d="${path}" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="13" vector-effect="non-scaling-stroke" transform="translate(0 5)"/><path d="${path}" fill="none" stroke="#fff3d6" stroke-width="12" vector-effect="non-scaling-stroke"/><path d="${path}" fill="none" stroke="#e8c48a" stroke-width="3" stroke-dasharray="2 14" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`+
+ pts.map((p,i)=>{const open=i===0||st[i-1]>0,boss=i===NST-1,cls=st[i]?'done':open?'cur':'locked';
+  const inner=open?(boss?`<svg width="46" height="46" viewBox="0 0 24 24"><path d="M3 9l4 3 5-7 5 7 4-3-2 10H5z" fill="${st[i]?'#6b4100':'#fff'}"/></svg>`:ar(i+1)):`<svg width="30" height="30" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3" fill="#4c4460"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#4c4460" stroke-width="2.6" fill="none"/></svg>`;
+  const side=p.x>50?'right:calc(100% + 10px)':'left:calc(100% + 10px)';
+  return`<button class="node ${cls} ${boss?'boss':''}" data-i="${i}" style="left:${p.x}%;top:${p.y}px" aria-label="${W[k].stages[i]}">${inner}${st[i]?`<span class="nstars">${[0,1,2].map(j=>STAR(j<st[i])).join('')}</span>`:''}<span class="nlabel" style="${side}">${W[k].stages[i]}</span></button>`}).join('')+
+ `<div class="mnouri" style="left:calc(${pts[curI].x}% - 30px);top:${pts[curI].y-122}px"><div>${nouri('happy',60)}</div></div>`;
+ box.querySelectorAll('.node').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(b.classList.contains('locked')){SFX.wrong();buzz(60);b.classList.remove('shake');void b.offsetWidth;b.style.animation='shk .4s';setTimeout(()=>b.style.animation='',450);return}SFX.pop();startGame(k,i)});
+ requestAnimationFrame(()=>{const sc=$('mscroll');sc.scrollTop=Math.max(0,pts[curI].y-sc.clientHeight*.55)})}
+$('mapBack').onclick=()=>{SFX.tap();home()};
+
+/* ===== Play ===== */
+let G=null,timerRAF=0;
+const QT=15000;
+function startGame(k,lvl){const qs=k==='x'?shuffle(draw('t',10).concat(draw('f',10))):draw(k,10);
+ G={k,lvl,qs,i:0,right:0,combo:0,best:0,coins:0,miss:[],busy:false};show('play');SFX.whoosh();renderQ()}
+function renderQ(){const q=G.qs[G.i],n=G.qs.length;G.busy=false;
+ $('progI').style.width=(G.i/n*100)+'%';$('qnum').textContent=`السؤال ${ar(G.i+1)} من ${ar(n)}`;
+ const tg=$('qtag');tg.textContent=W[q.s].name;tg.style.background=W[q.s].color;
+ $('qtext').textContent=q.q;$('pCoins').textContent=ar(S.coins+G.coins);
+ const c=$('card');c.style.transform='';c.style.transition='';c.querySelectorAll('.stamp').forEach(s=>s.style.opacity=0);c.classList.remove('in','shake');void c.offsetWidth;c.classList.add('in');
+ $('bT').disabled=$('bF').disabled=false;
+ G.t0=performance.now();cancelAnimationFrame(timerRAF);let lastTick=99;
+ const loop=()=>{const left=Math.max(0,1-(performance.now()-G.t0)/QT);$('tbarI').style.transform=`scaleX(${left})`;const b=Math.ceil(left*5);$('tbonus').textContent=b?`+${ar(b)}`:'';
+  const sec=Math.ceil(left*QT/1000);if(sec<=3&&sec>0&&sec!==lastTick){lastTick=sec;SFX.tick()}if(left>0&&!G.busy)timerRAF=requestAnimationFrame(loop)};loop()}
+function combo(){const c=$('combo');$('comboN').textContent=ar(G.combo);c.classList.toggle('on',G.combo>=2)}
+function flyWord(txt,color){const d=document.createElement('div');d.className='flyword';d.textContent=txt;d.style.color=color;$('play').appendChild(d);setTimeout(()=>d.remove(),1000)}
+function coinFly(from,n){const app=$('app').getBoundingClientRect(),a=from.getBoundingClientRect(),b=$('pCoins').getBoundingClientRect();
+ for(let i=0;i<Math.min(n,6);i++){const c=document.createElement('i');c.className='coin';c.style.cssText=`position:absolute;z-index:40;left:${a.left-app.left+a.width/2}px;top:${a.top-app.top+a.height/2}px;transition:transform .6s cubic-bezier(.5,-0.3,.7,1) ${i*.06}s,opacity .2s ${.6+i*.06}s`;$('app').appendChild(c);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${b.left-a.left-a.width/2+R(-6,6)}px,${b.top-a.top-a.height/2}px) scale(.8)`;c.style.opacity=0}));setTimeout(()=>{c.remove();if(i===0)SFX.coin()},700+i*60)}}
+function answer(v,src){if(!G||G.busy)return;G.busy=true;cancelAnimationFrame(timerRAF);
+ const q=G.qs[G.i],ok=v===q.t,el=performance.now()-G.t0,c=$('card');$('bT').disabled=$('bF').disabled=true;
+ c.style.transition='transform .35s ease';c.querySelector(v?'.stamp.y':'.stamp.n').style.opacity=1;
+ if(ok){G.right++;G.combo++;G.best=Math.max(G.best,G.combo);S.right++;
+  const speed=Math.max(0,Math.ceil((1-el/QT)*5)),bonus=G.combo>=3?5:0,gain=10+speed+bonus;G.coins+=gain;
+  c.style.transform=`translateX(${v?160:-160}px) rotate(${v?12:-12}deg)`;
+  SFX.correct(G.combo-1);buzz(20);coinFly(src||$(v?'bT':'bF'),3);
+  if(G.combo>=3)flyWord(G.combo>=5?'رائع جدًا!':'متتالية!','#ffb347');
+  sheet(true,['أحسنت!','ممتاز!','بطل!','إجابة صحيحة!','ما شاء الله!'][R(0,4)],`${q.e}<br><b>+${ar(gain)}</b> عملة${speed?` · سرعة +${ar(speed)}`:''}${bonus?` · متتالية +${ar(bonus)}`:''}`)}
+ else{G.combo=0;G.miss.push(q);c.style.transform='';c.classList.remove('in');void c.offsetWidth;c.classList.add('shake');SFX.wrong();buzz([60,40,60]);
+  sheet(false,'إجابة غير صحيحة',`العبارة <b>${q.t?'صحيحة':'خاطئة'}</b>. ${q.e}`)}
+ combo();$('pCoins').textContent=ar(S.coins+G.coins);$('progI').style.width=((G.i+1)/G.qs.length*100)+'%'}
+function sheet(ok,title,body){const s=$('fb');s.className='sheet on '+(ok?'ok':'no');$('fbTitle').textContent=title;$('fbBody').innerHTML=body;
+ $('fbIcon').innerHTML=nouri(ok?'wow':'sad',48);const b=$('fbGo');b.className='btn3d '+(ok?'teal':'coral');b.textContent=G.i===G.qs.length-1?'النتيجة':'متابعة';setTimeout(()=>b.focus({preventScroll:true}),50)}
+$('fbGo').onclick=()=>{SFX.tap();$('fb').className='sheet';G.i++;if(G.i<G.qs.length)renderQ();else finish()};
+$('bT').onclick=()=>answer(true,$('bT'));$('bF').onclick=()=>answer(false,$('bF'));
+
+/* swipe */
+{const c=$('card');let x0=null,dx=0,id=null;
+ c.addEventListener('pointerdown',e=>{if(!G||G.busy)return;x0=e.clientX;dx=0;id=e.pointerId;c.setPointerCapture(id);c.style.transition='none'});
+ c.addEventListener('pointermove',e=>{if(x0===null||e.pointerId!==id)return;dx=e.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
+  c.querySelector('.stamp.y').style.opacity=Math.max(0,Math.min(1,dx/90));c.querySelector('.stamp.n').style.opacity=Math.max(0,Math.min(1,-dx/90))});
+ const end=()=>{if(x0===null)return;x0=null;if(Math.abs(dx)>90){answer(dx>0,c)}else{c.style.transition='transform .3s cubic-bezier(.2,.9,.3,1.4)';c.style.transform='';c.querySelectorAll('.stamp').forEach(s=>s.style.opacity=0)}};
+ c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end)}
+addEventListener('keydown',e=>{if(cur!=='play')return;if($('fb').classList.contains('on')){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('fbGo').click()}return}
+ if(e.key==='ArrowRight')answer(true,$('bT'));if(e.key==='ArrowLeft')answer(false,$('bF'))});
+
+/* quit sheet */
+$('quitBtn').onclick=()=>{SFX.tap();openSheet(`<div class="shead"><div>${nouri('sad',48)}</div><h3>تبي تطلع؟</h3></div><p class="sbody">إذا طلعت الحين ما راح تنحسب نتيجة هذه المرحلة.</p><div class="rrow"><button class="btn3d teal" id="stay">أكمل اللعب</button><button class="btn3d coral" id="leave">خروج</button></div>`);
+ $('stay').onclick=()=>{SFX.tap();closeSheet()};$('leave').onclick=()=>{SFX.tap();closeSheet();cancelAnimationFrame(timerRAF);$('fb').className='sheet';G.k==='x'?home():openMap(G.k);G=null}};
+function openSheet(html){$('sheet2').innerHTML=html;$('sheet2').classList.add('on');$('veil').classList.add('on')}
+function closeSheet(){$('sheet2').classList.remove('on');$('veil').classList.remove('on')}
+$('veil').onclick=closeSheet;
+
+/* ===== Result ===== */
+function finish(){const n=G.qs.length,r=G.right/n,st=r>=.9?3:r>=.7?2:r>=.5?1:0;
+ const arr=G.k==='x'?S.stars.x:S.stars[G.k],idx=G.k==='x'?0:G.lvl,before=arr[idx],wasOpen=G.k!=='x'&&G.lvl<NST-1&&before>0;
+ const rk0=rank().i;if(st>before)arr[idx]=st;S.coins+=G.coins;S.best=Math.max(S.best,G.best);save();const rk1=rank();
+ show('result');$('fb').className='sheet';
+ $('resNouri').innerHTML=`<div class="float">${nouri(st?'wow':'sad',110)}</div>`;
+ $('rtitle').textContent=st===3?'مذهل!':st===2?'أحسنت!':st===1?'نجحت!':'حاول مرة ثانية';
+ $('bigstars').innerHTML=[0,1,2].map(i=>STAR(i<st)).join('');
+ [...$('bigstars').children].forEach((s,i)=>setTimeout(()=>{s.classList.add('pop');if(i<st){SFX.star(i);buzz(25)}},500+i*380));
+ setTimeout(()=>{if(st){SFX.win();confetti()}else SFX.lose()},500+3*380);
+ $('rstats').innerHTML=`<div><b>${ar(G.right)}/${ar(n)}</b><small>إجابات صحيحة</small></div><div><b id="cnt">٠</b><small>عملات</small></div><div><b>${ar(G.best)}</b><small>أطول متتالية</small></div>`;
+ let v=0;const tgt=G.coins,iv=setInterval(()=>{v=Math.min(tgt,v+Math.ceil(tgt/25));$('cnt').textContent=ar(v);if(v>=tgt)clearInterval(iv)},40);
+ const hasNext=G.k!=='x'&&G.lvl<NST-1&&arr[idx]>0;
+ $('rNext').style.display=hasNext?'':'none';
+ if(hasNext&&!wasOpen)setTimeout(()=>{SFX.unlock()},2200);
+ if(rk1.i>rk0)setTimeout(()=>{SFX.unlock();openSheet(`<div style="text-align:center"><div class="float">${nouri('wow',90)}</div><h3 style="margin:4px 0;font-size:28px;color:#b86e00">رتبة جديدة!</h3><p class="sbody">صرت «${rk1.name}». استمر يا بطل!</p><button class="btn3d gold" id="okR" style="width:100%">رائع</button></div>`);$('okR').onclick=()=>{SFX.tap();closeSheet()}},2600);
+ $('review').innerHTML=G.miss.length?`<h3>راجع هذه العبارات</h3><ol>${G.miss.map(q=>`<li>${q.q}<small><b>${q.t?'صحيحة':'خاطئة'}</b>: ${q.e}</small></li>`).join('')}</ol>`:`<h3>علامة كاملة بلا أخطاء!</h3><p style="margin:0;color:#cbbfe8">ما شاء الله، استمر على هذا المستوى.</p>`;
+ $('result').scrollTop=0}
+$('rNext').onclick=()=>{SFX.pop();startGame(G.k,G.lvl+1)};
+$('rAgain').onclick=()=>{SFX.pop();startGame(G.k,G.lvl)};
+$('rMap').onclick=()=>{SFX.tap();G.k==='x'?home():openMap(G.k)};
+
+/* ===== Settings ===== */
+function settings(){openSheet(`<div class="shead"><div>${nouri('happy',48)}</div><h3>الإعدادات</h3></div>
+ <div class="trow">المؤثرات الصوتية<button class="sw ${S.sound?'on':''}" id="swS" aria-label="المؤثرات الصوتية"></button></div>
+ <div class="trow">الموسيقى<button class="sw ${S.music?'on':''}" id="swM" aria-label="الموسيقى"></button></div>
+ <div class="trow" style="border:0">الأسئلة في البنك<span>${ar(T.length+F.length)}</span></div>
+ <div class="rrow" style="margin-top:8px"><button class="btn3d glass" id="rst" style="color:#c93a3a;background:#f3e9d6;font-size:18px">مسح التقدم</button><button class="btn3d gold" id="cls" style="font-size:20px">تم</button></div>`);
+ $('swS').onclick=e=>{S.sound=!S.sound;e.target.classList.toggle('on',S.sound);save();SFX.tap()};
+ $('swM').onclick=e=>{S.music=!S.music;e.target.classList.toggle('on',S.music);save();musicSet();SFX.tap()};
+ $('cls').onclick=()=>{SFX.tap();closeSheet()};
+ $('rst').onclick=e=>{if(e.target.dataset.c){S.stars={t:Array(NST).fill(0),f:Array(NST).fill(0),x:[0]};S.coins=0;S.best=0;S.right=0;save();closeSheet();home();return}e.target.dataset.c=1;e.target.textContent='متأكد؟ اضغط مرة ثانية';SFX.wrong()}}
+$('setBtn').onclick=()=>{SFX.tap();settings()};
+
+/* ===== Confetti ===== */
+function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const cv=$('fx'),x=cv.getContext('2d'),r=$('app').getBoundingClientRect(),d=devicePixelRatio||1;
+ cv.width=r.width*d;cv.height=r.height*d;x.scale(d,d);const cols=['#ffc53d','#14b8a6','#ff5d5d','#a78bfa','#fff'];
+ const p=Array.from({length:150},()=>({x:r.width/2,y:r.height*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*13-4,w:6+Math.random()*7,a:Math.random()*6,va:(Math.random()-.5)*.4,c:cols[R(0,4)]}));let n=0;
+ (function f(){x.clearRect(0,0,r.width,r.height);p.forEach(o=>{o.vy+=.35;o.vx*=.99;o.x+=o.vx;o.y+=o.vy;o.a+=o.va;x.save();x.translate(o.x,o.y);x.rotate(o.a);x.fillStyle=o.c;x.fillRect(-o.w/2,-o.w/4,o.w,o.w/2);x.restore()});if(++n<170)requestAnimationFrame(f);else x.clearRect(0,0,r.width,r.height)})()}
+}
+</script>
+</body>
+</html>
